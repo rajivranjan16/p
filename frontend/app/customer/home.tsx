@@ -174,20 +174,20 @@ export default function CustomerHome() {
                       <Text style={styles.gridLabel}>BEFORE</Text>
                       <Text style={styles.gridLabel}>AFTER</Text>
                     </View>
-                    {!log.has_feedback ? (
+                    {log.has_feedback ? (
+                      <View style={styles.thanks} testID="feedback-submitted">
+                        <Ionicons name="checkmark-circle" size={18} color={colors.success} />
+                        <Text style={styles.thanksText}>Feedback submitted · Thank you!</Text>
+                      </View>
+                    ) : (
                       <TouchableOpacity
                         style={styles.feedbackBtn}
                         onPress={() => setFeedbackFor(log)}
                         testID="feedback-open-btn"
                       >
-                        <Ionicons name="star-outline" size={18} color={colors.textPrimary} />
+                        <Ionicons name="star" size={18} color="#F59E0B" />
                         <Text style={styles.feedbackBtnText}>Rate today's wash</Text>
                       </TouchableOpacity>
-                    ) : (
-                      <View style={styles.thanks}>
-                        <Ionicons name="checkmark-circle" size={18} color={colors.success} />
-                        <Text style={styles.thanksText}>Thanks for your feedback!</Text>
-                      </View>
                     )}
 
                     {tipsByLog[log.id] ? (
