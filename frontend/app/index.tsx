@@ -25,7 +25,7 @@ export default function Index() {
   }, [user]);
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="splash-loading">
       <ActivityIndicator size="large" color={colors.brand} />
     </View>
   );

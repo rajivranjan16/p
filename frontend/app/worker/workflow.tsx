@@ -95,6 +95,20 @@ export default function WorkflowScreen() {
     }
   }
 
+  async function submitCustomerRating() {
+    if (!logId) return;
+    try {
+      await api.post("/worker/rate-customer", {
+        log_id: logId,
+        rating: custRating,
+        note: custNote,
+      });
+      setCustRated(true);
+    } catch (e: any) {
+      Alert.alert("Error", e?.response?.data?.detail || e.message);
+    }
+  }
+
   async function submitDamage() {
     if (!damagePhoto || !damageNote) {
       Alert.alert("Missing", "Add a photo and note to flag damage.");
