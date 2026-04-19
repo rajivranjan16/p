@@ -1,0 +1,187 @@
+{
+  "project_name": "Subscription-Based Doorstep Car Washing App",
+  "platform": "React Native Expo (Mobile)",
+  "design_strategy": {
+    "theme": "Light",
+    "archetype": "Archetype 4: Swiss & High-Contrast (Utility & Truth)",
+    "core_concept": "A rugged, high-contrast, thumb-friendly utility app. For workers, it operates like a high-visibility command center in dark basements. For customers, it offers absolute clarity and transparency. No mushy shadows, no complex gradients. Just raw structural lines, massive typography, and highly legible data."
+  },
+  "colors": {
+    "background": {
+      "primary": "#FFFFFF",
+      "secondary": "#F4F4F5",
+      "tertiary": "#E4E4E7"
+    },
+    "surface": {
+      "card": "#FFFFFF",
+      "bottom_sheet": "#FFFFFF",
+      "inverse": "#09090B"
+    },
+    "brand": {
+      "primary": "#2563EB",
+      "primary_active": "#1D4ED8",
+      "primary_light": "#EFF6FF"
+    },
+    "text": {
+      "primary": "#09090B",
+      "secondary": "#71717A",
+      "inverse": "#FFFFFF",
+      "brand": "#2563EB"
+    },
+    "status": {
+      "success": "#16A34A",
+      "success_bg": "#DCFCE7",
+      "warning": "#EAB308",
+      "warning_bg": "#FEF9C3",
+      "error": "#DC2626",
+      "error_bg": "#FEE2E2",
+      "pending": "#F97316",
+      "pending_bg": "#FFEDD5"
+    },
+    "border": {
+      "default": "#E4E4E7",
+      "focus": "#2563EB",
+      "inverse": "#27272A"
+    }
+  },
+  "typography": {
+    "font_family": {
+      "heading": "Outfit",
+      "body": "Manrope",
+      "mono": "JetBrains Mono"
+    },
+    "scale": {
+      "h1": "text-4xl md:text-5xl font-black tracking-tighter leading-tight",
+      "h2": "text-3xl font-bold tracking-tight leading-snug",
+      "h3": "text-2xl font-bold tracking-tight",
+      "h4": "text-xl font-bold tracking-tight",
+      "body_lg": "text-lg font-medium leading-relaxed",
+      "body": "text-base font-normal leading-relaxed",
+      "body_sm": "text-sm font-medium",
+      "caption": "text-xs font-bold tracking-[0.1em] uppercase",
+      "plate_number": "text-3xl font-black tracking-widest uppercase font-mono"
+    }
+  },
+  "spacing_and_layout": {
+    "container": "px-6 py-8",
+    "section_gap": "gap-8",
+    "item_gap": "gap-4",
+    "radius": {
+      "sm": "rounded-sm",
+      "md": "rounded-md",
+      "lg": "rounded-xl",
+      "xl": "rounded-2xl",
+      "full": "rounded-full"
+    },
+    "shadows": {
+      "none": "shadow-none",
+      "sm": "shadow-sm",
+      "focus": "shadow-[0_0_0_2px_rgba(37,99,235,0.2)]"
+    },
+    "borders": {
+      "default": "border border-zinc-200",
+      "thick": "border-2 border-zinc-900"
+    }
+  },
+  "components": {
+    "button": {
+      "primary": "bg-blue-600 text-white py-4 px-6 rounded-xl font-bold text-lg items-center justify-center flex-row active:bg-blue-700",
+      "secondary": "bg-zinc-100 text-zinc-900 py-4 px-6 rounded-xl font-bold text-lg items-center justify-center flex-row active:bg-zinc-200",
+      "outline": "bg-transparent border-2 border-zinc-200 text-zinc-900 py-4 px-6 rounded-xl font-bold text-lg items-center justify-center flex-row active:bg-zinc-50",
+      "destructive": "bg-red-50 text-red-600 py-4 px-6 rounded-xl font-bold text-lg items-center justify-center flex-row active:bg-red-100",
+      "floating_action": "absolute bottom-6 left-6 right-6 bg-blue-600 text-white py-4 px-6 rounded-xl font-bold text-lg shadow-lg items-center justify-center"
+    },
+    "card": {
+      "default": "bg-white border border-zinc-200 rounded-2xl p-6",
+      "highlight": "bg-blue-50 border border-blue-200 rounded-2xl p-6",
+      "interactive": "bg-white border border-zinc-200 rounded-2xl p-6 active:bg-zinc-50"
+    },
+    "input": {
+      "text": "bg-zinc-50 border border-zinc-200 text-zinc-900 py-4 px-4 rounded-xl text-base font-medium focus:border-blue-600 focus:bg-white",
+      "otp": "w-16 h-16 bg-zinc-50 border-2 border-zinc-200 rounded-xl text-center text-3xl font-bold text-zinc-900 focus:border-blue-600 focus:bg-white",
+      "label": "text-sm font-bold text-zinc-900 mb-2 uppercase tracking-wide"
+    },
+    "badge": {
+      "success": "bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
+      "pending": "bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
+      "warning": "bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
+    },
+    "bottom_sheet": {
+      "container": "bg-white rounded-t-3xl p-6 border-t border-zinc-200",
+      "handle": "w-12 h-1.5 bg-zinc-300 rounded-full mx-auto mb-6"
+    }
+  },
+  "screens_and_flows": {
+    "auth": {
+      "layout": "Flex-1 bg-white justify-between",
+      "features": "Massive H1 'Enter your number', 4-digit giant OTP inputs, role selector uses massive 1px bordered touch targets with Phosphor icons."
+    },
+    "customer": {
+      "home": {
+        "layout": "Scrollable list, generous padding, sticky bottom nav.",
+        "features": "Status Card (Pending/Completed) massive on top. If completed, shows a 2-column image grid for Before/After photos. Next billing widget.",
+        "vacation_mode": "Card with a massive toggle switch. Text: 'Pause subscription while away'."
+      },
+      "onboarding": {
+        "layout": "Step-by-step wizard. Bottom-fixed 'Next' button.",
+        "features": "License plate input uses the mono-spaced big font. Society selection uses a clean bottom sheet list."
+      }
+    },
+    "worker": {
+      "roster": {
+        "layout": "Strict list view. High contrast.",
+        "features": "Cars sorted by route. Each card shows Location (e.g., 'Basement 2, P-102'), Plate Number (mono font), and Status."
+      },
+      "wash_workflow": {
+        "layout": "Full-screen distraction-free mode.",
+        "features": "Step 1: Huge 'Take Before Photo' button (fills 50% of screen). Step 2: Wash active state. Step 3: 'Take After Photo'. Step 4: Mark Complete. Micro-damage button at the bottom as secondary action."
+      }
+    },
+    "admin": {
+      "dashboard": {
+        "layout": "Grid-based bento box.",
+        "features": "2-column grid for KPIs (Active Subs, Completions). Massive numbers (`text-4xl`). List of disputes with red warning badges."
+      }
+    }
+  },
+  "media": {
+    "onboarding_hero": "https://images.pexels.com/photos/17245097/pexels-photo-17245097.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "customer_car_fallback": "https://images.unsplash.com/photo-1772176859958-315908af85a0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzh8MHwxfHNlYXJjaHwxfHxjbGVhbiUyMG1vZGVybiUyMGNhciUyMHBhcmtlZHxlbnwwfHx8fDE3NzY1ODA0NDd8MA&ixlib=rb-4.1.0&q=85",
+    "worker_avatar": "https://images.pexels.com/photos/29504462/pexels-photo-29504462.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sample_before_wash": "https://images.pexels.com/photos/9046663/pexels-photo-9046663.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sample_after_wash": "https://images.unsplash.com/photo-1770289711980-c7663e18bb16?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzh8MHwxfHNlYXJjaHwyfHxjbGVhbiUyMG1vZGVybiUyMGNhciUyMHBhcmtlZHxlbnwwfHx8fDE3NzY1ODA0NDd8MA&ixlib=rb-4.1.0&q=85"
+  },
+  "icons": {
+    "library": "phosphor-react-native",
+    "style": "duotone or regular, stroke weight 2",
+    "usage": "Use icons generously in the worker app for quick scanning (Camera, CheckCircle, Warning). In the customer app, use them for navigation and status indicators."
+  },
+  "accessibility_and_testing": {
+    "touch_targets": "Minimum 48x48 points for all interactive elements.",
+    "contrast": "Ensure all text against colored backgrounds passes APCA contrast ratios. Avoid grey text on grey backgrounds.",
+    "data_testids": [
+      "login-phone-input",
+      "login-otp-input",
+      "role-selector-customer",
+      "role-selector-worker",
+      "role-selector-admin",
+      "customer-dashboard-status",
+      "customer-vacation-toggle",
+      "worker-roster-item",
+      "worker-camera-before",
+      "worker-camera-after",
+      "worker-damage-report",
+      "admin-kpi-revenue"
+    ]
+  },
+  "instructions_to_main_agent": [
+    "This is a React Native Expo application. Use NativeWind or StyleSheet for styling based on the Tailwind classes provided.",
+    "Do not use HTML tags (div, span). Use View, Text, TouchableOpacity, Image, ScrollView.",
+    "For the camera functionality, use expo-camera or a mock component if hardware access isn't required for the MVP UI.",
+    "The layout must heavily favor thumb-reachability. Primary CTAs must be anchored to the bottom of the screen (`absolute bottom-0 w-full p-6 pb-safe`).",
+    "Use safe area insets (`react-native-safe-area-context`) to prevent content from overlapping with the notch or home indicator.",
+    "Avoid generic soft shadows (`shadow-md`). Use explicit 1px borders (`border-zinc-200`) for depth separation, aligning with the Swiss & High-Contrast archetype.",
+    "When displaying car license plates, always use a monospace font (`font-mono`) with wide letter spacing for maximum legibility.",
+    "Worker workflow screens should be distraction-free. Hide bottom tab navigation during the active wash process."
+  ]
+}
