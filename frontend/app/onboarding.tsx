@@ -83,7 +83,15 @@ export default function Onboarding() {
           <Label>Parking Spot</Label>
           <TextInput testID="vehicle-spot" style={styles.input} value={spot} onChangeText={setSpot} placeholder="B1-P-101" placeholderTextColor={colors.textSecondary} />
 
-          <Label>Society</Label>
+          <Label>Society name (mandatory)</Label>
+          <TextInput
+            testID="onboarding-society"
+            style={styles.input}
+            value={society}
+            onChangeText={setSociety}
+            placeholder="Your society / apartment name"
+            placeholderTextColor={colors.textSecondary}
+          />
           <View style={styles.rowWrap}>
             {["Green Valley Heights", "Sunrise Towers", "Palm Residency"].map((s) => (
               <TouchableOpacity

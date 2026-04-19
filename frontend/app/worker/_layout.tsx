@@ -21,6 +21,7 @@ export default function WorkerLayout() {
       <Tabs.Screen name="issues" options={{ title: "Issues", tabBarIcon: ({ color, size }) => <Ionicons name="alert-circle-outline" size={size} color={color} /> }} />
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" size={size} color={color} /> }} />
       <Tabs.Screen name="workflow" options={{ href: null, tabBarStyle: { display: "none" } }} />
+      <Tabs.Screen name="booking" options={{ href: null, tabBarStyle: { display: "none" } }} />
     </Tabs>
   );
 }

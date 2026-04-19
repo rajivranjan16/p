@@ -24,6 +24,7 @@ export default function AdminLayout() {
       <Tabs.Screen name="profile" options={{ href: null }} />
       <Tabs.Screen name="feedback" options={{ href: null }} />
       <Tabs.Screen name="ratings" options={{ href: null }} />
+      <Tabs.Screen name="assign" options={{ href: null }} />
     </Tabs>
   );
 }

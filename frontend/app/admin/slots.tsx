@@ -37,8 +37,8 @@ export default function AdminSlots() {
   useEffect(() => { load(); }, [date]);
 
   async function addTimeSlot() {
-    if (!/^\d{2}:\d{2}$/.test(newSlot)) {
-      Alert.alert("Invalid", "Use HH:MM format (e.g., 14:00)");
+    if (!/^\d{2}:\d{2}-\d{2}:\d{2}$/.test(newSlot)) {
+      Alert.alert("Invalid", "Use HH:MM-HH:MM format (e.g., 12:00-13:00)");
       return;
     }
     try {
@@ -148,13 +148,18 @@ export default function AdminSlots() {
               style={styles.input}
               value={newSlot}
               onChangeText={setNewSlot}
-              placeholder="HH:MM (e.g., 14:00)"
+              placeholder="HH:MM-HH:MM (e.g., 12:00-13:00)"
               placeholderTextColor={colors.textSecondary}
               keyboardType={Platform.OS === "ios" ? "numbers-and-punctuation" : "default"}
             />
-            <TouchableOpacity style={styles.primaryBtn} onPress={addTimeSlot} testID="confirm-add-slot">
+            <TouchableOpacity
+              style={styles.primaryBtn}
+              onPress={addTimeSlot}
+              testID="confirm-add-slot"
+            >
               <Text style={styles.primaryBtnText}>Add</Text>
             </TouchableOpacity>
+            <Text style={styles.hint}>Use 24-hour format range, e.g., 12:00-13:00</Text>
             <TouchableOpacity onPress={() => setAddOpen(false)} style={{ alignItems: "center", padding: 10 }}>
               <Text style={{ color: colors.textSecondary, fontWeight: "700" }}>Cancel</Text>
             </TouchableOpacity>

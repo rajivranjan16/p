@@ -60,14 +60,39 @@ PLANS = [
 ]
 PLAN_BY_CODE = {p["code"]: p for p in PLANS}
 
-TIME_SLOTS = ["06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "16:00", "17:00", "18:00", "19:00"]
+TIME_SLOTS = [
+    "06:00-07:00", "07:00-08:00", "08:00-09:00", "09:00-10:00", "10:00-11:00",
+    "11:00-12:00", "16:00-17:00", "17:00-18:00", "18:00-19:00", "19:00-20:00",
+]
 
 
-async def get_time_slots() -> List[str]:
-    """Return active time slots. Admin can override via time_slots collection."""
-    custom = await db.time_slots.find({}, {"_id": 0, "time_slot": 1}).to_list(50)
-    if custom:
-        return sorted([c["time_slot"] for c in custom])
+def normalize_slot(s: str) -> str:
+    """Legacy 'HH:MM' → 'HH:MM-HH+1:00' so UI & storage are consistent."""
+    if not s:
+        return s
+    if "-" in s:
+        return s
+    try:
+        h, m = s.split(":")
+        nh = (int(h) + 1) % 24
+        return f"{int(h):02d}:{m}-{nh:02d}:{m}"
+    except Exception:
+        return s
+
+
+async def get_time_slots(date: Optional[str] = None) -> List[str]:
+    """Active time slots. Admin can override globally or per-date."""
+    if date:
+        per_date = await db.time_slots.find({"date": date}, {"_id": 0, "time_slot": 1}).to_list(50)
+        if per_date:
+            return sorted([normalize_slot(c["time_slot"]) for c in per_date])
+    custom = await db.time_slots.find({"date": {"$in": [None, ""]}}, {"_id": 0, "time_slot": 1}).to_list(50)
+    # Also accept legacy rows with no date field at all
+    legacy = await db.time_slots.find({"date": {"$exists": False}}, {"_id": 0, "time_slot": 1}).to_list(50)
+    merged = custom + legacy
+    if merged:
+        uniq = sorted({normalize_slot(c["time_slot"]) for c in merged})
+        return uniq
     return TIME_SLOTS
 
 
@@ -260,7 +285,8 @@ class FeedbackReplyReq(BaseModel):
 
 
 class TimeSlotReq(BaseModel):
-    time_slot: str  # "HH:MM"
+    time_slot: str  # "HH:MM-HH:MM"  (legacy "HH:MM" also accepted)
+    date: Optional[str] = None  # YYYY-MM-DD; None = applies to all days
 
 
 # ---------- Auth ----------
@@ -334,6 +360,10 @@ async def update_worker_profile(body: WorkerProfile, user=Depends(require_role("
 # ---------- Vehicles ----------
 @api.post("/vehicles")
 async def add_vehicle(v: VehicleCreate, user=Depends(require_role("customer"))):
+    if not v.society or not v.society.strip():
+        raise HTTPException(400, "Society name is required")
+    if not v.parking_spot or not v.parking_spot.strip():
+        raise HTTPException(400, "Parking / location detail is required")
     vehicle = {
         "id": str(uuid.uuid4()),
         "customer_id": user["id"],
@@ -469,11 +499,11 @@ async def resume_subscription(user=Depends(require_role("customer"))):
 @api.get("/slots/available")
 async def available_slots(date: str = Query(...)):
     """Return time slots with available capacity for a date."""
-    slots_list = await get_time_slots()
+    slots_list = await get_time_slots(date)
     booked = await db.slots.find({"date": date, "status": {"$ne": "cancelled"}}, {"_id": 0, "time_slot": 1}).to_list(500)
-    counts = {}
+    counts: dict = {}
     for s in booked:
-        counts[s["time_slot"]] = counts.get(s["time_slot"], 0) + 1
+        counts[normalize_slot(s["time_slot"])] = counts.get(normalize_slot(s["time_slot"]), 0) + 1
     active_workers = max(await db.users.count_documents({"role": "worker", "is_active": {"$ne": False}}), 1)
     capacity = active_workers * 3  # each active worker handles ~3 per slot
     return [
@@ -484,9 +514,11 @@ async def available_slots(date: str = Query(...)):
 
 @api.post("/slots")
 async def book_slot(body: SlotBookReq, user=Depends(require_role("customer"))):
-    slots_list = await get_time_slots()
-    if body.time_slot not in slots_list:
+    slots_list = await get_time_slots(body.date)
+    ts = normalize_slot(body.time_slot)
+    if ts not in slots_list:
         raise HTTPException(400, "Invalid time slot")
+    body.time_slot = ts
     vehicle = await db.vehicles.find_one({"id": body.vehicle_id, "customer_id": user["id"]}, {"_id": 0})
     if not vehicle:
         raise HTTPException(404, "Vehicle not found")
@@ -530,9 +562,11 @@ async def my_slots(user=Depends(require_role("customer"))):
 
 @api.patch("/slots/{slot_id}/reschedule")
 async def reschedule_slot(slot_id: str, body: SlotRescheduleReq, user=Depends(require_role("customer"))):
-    slots_list = await get_time_slots()
-    if body.time_slot not in slots_list:
+    slots_list = await get_time_slots(body.date)
+    ts = normalize_slot(body.time_slot)
+    if ts not in slots_list:
         raise HTTPException(400, "Invalid time slot")
+    body.time_slot = ts
     slot = await db.slots.find_one({"id": slot_id, "customer_id": user["id"]}, {"_id": 0})
     if not slot:
         raise HTTPException(404, "Slot not found")
@@ -1012,7 +1046,7 @@ async def seed():
         await db.slots.insert_one({
             "id": str(uuid.uuid4()),
             "customer_id": cid, "vehicle_id": vid,
-            "date": today_key(), "time_slot": "07:00",
+            "date": today_key(), "time_slot": "07:00-08:00",
             "worker_id": worker_id, "status": "booked", "created_at": now_utc(),
         })
 
@@ -1047,6 +1081,11 @@ async def startup():
     async for v in db.vehicles.find({"parking_lat": {"$in": [None]}}, {"_id": 0, "id": 1, "society": 1}):
         coords = society_coords.get(v.get("society"), (28.6, 77.2))
         await db.vehicles.update_one({"id": v["id"]}, {"$set": {"parking_lat": coords[0], "parking_lng": coords[1]}})
+    # Migration: upgrade legacy single-time slots ("07:00") → ranges ("07:00-08:00") everywhere
+    async for s in db.slots.find({"time_slot": {"$regex": r"^\d{2}:\d{2}$"}}, {"_id": 0, "id": 1, "time_slot": 1}):
+        await db.slots.update_one({"id": s["id"]}, {"$set": {"time_slot": normalize_slot(s["time_slot"])}})
+    async for t in db.time_slots.find({"time_slot": {"$regex": r"^\d{2}:\d{2}$"}}, {"_id": 0, "id": 1, "time_slot": 1}):
+        await db.time_slots.update_one({"id": t["id"]}, {"$set": {"time_slot": normalize_slot(t["time_slot"])}})
 
 
 @api.get("/")
@@ -1135,33 +1174,88 @@ async def worker_tips(user=Depends(require_role("worker"))):
 
 # ---------- Admin: time-slots management ----------
 @api.get("/admin/time-slots")
-async def admin_list_time_slots(user=Depends(require_role("admin"))):
-    slots_list = await get_time_slots()
-    return {"time_slots": slots_list, "default_slots": TIME_SLOTS}
+async def admin_list_time_slots(date: Optional[str] = None, user=Depends(require_role("admin"))):
+    slots_list = await get_time_slots(date)
+    return {"time_slots": slots_list, "default_slots": TIME_SLOTS, "date": date}
 
 
 @api.post("/admin/time-slots")
 async def admin_add_time_slot(body: TimeSlotReq, user=Depends(require_role("admin"))):
-    ts = body.time_slot.strip()
-    # Ensure DB has all current defaults first time we customize
-    existing_count = await db.time_slots.count_documents({})
-    if existing_count == 0:
-        await db.time_slots.insert_many([{"id": str(uuid.uuid4()), "time_slot": t} for t in TIME_SLOTS])
-    already = await db.time_slots.find_one({"time_slot": ts}, {"_id": 0})
+    ts = normalize_slot(body.time_slot.strip())
+    # Validate "HH:MM-HH:MM"
+    import re
+    if not re.match(r"^\d{2}:\d{2}-\d{2}:\d{2}$", ts):
+        raise HTTPException(400, "Use HH:MM-HH:MM format (e.g., 12:00-13:00)")
+    # Seed default slots into DB only when inserting a global slot and collection is empty
+    q = {"time_slot": ts, "date": body.date} if body.date else {"time_slot": ts, "$or": [{"date": None}, {"date": {"$exists": False}}]}
+    already = await db.time_slots.find_one(q, {"_id": 0})
     if already:
         raise HTTPException(400, "Slot already exists")
-    await db.time_slots.insert_one({"id": str(uuid.uuid4()), "time_slot": ts})
-    return {"success": True, "time_slots": await get_time_slots()}
+    await db.time_slots.insert_one({"id": str(uuid.uuid4()), "time_slot": ts, "date": body.date})
+    return {"success": True, "time_slots": await get_time_slots(body.date), "date": body.date}
 
 
 @api.delete("/admin/time-slots/{time_slot}")
-async def admin_delete_time_slot(time_slot: str, user=Depends(require_role("admin"))):
-    # Initialize DB from defaults if not yet customized, so delete actually works
+async def admin_delete_time_slot(time_slot: str, date: Optional[str] = None, user=Depends(require_role("admin"))):
+    ts = normalize_slot(time_slot)
+    # Initialize DB from defaults if not yet customized and no date filter, so delete has something to act on
     existing_count = await db.time_slots.count_documents({})
-    if existing_count == 0:
-        await db.time_slots.insert_many([{"id": str(uuid.uuid4()), "time_slot": t} for t in TIME_SLOTS])
-    await db.time_slots.delete_one({"time_slot": time_slot})
-    return {"success": True, "time_slots": await get_time_slots()}
+    if existing_count == 0 and date is None:
+        await db.time_slots.insert_many([{"id": str(uuid.uuid4()), "time_slot": t, "date": None} for t in TIME_SLOTS])
+    q: dict = {"time_slot": ts}
+    if date:
+        q["date"] = date
+    else:
+        q["$or"] = [{"date": None}, {"date": {"$exists": False}}]
+    await db.time_slots.delete_many(q)
+    return {"success": True, "time_slots": await get_time_slots(date), "date": date}
+
+
+# ---------- Admin: bookings grouped by society ----------
+@api.get("/admin/slots-by-society")
+async def admin_slots_by_society(date: Optional[str] = None, user=Depends(require_role("admin"))):
+    """Group today's (or given date's) bookings by society with available workers listed."""
+    if not date:
+        date = today_key()
+    slots = await db.slots.find({"date": date, "status": {"$ne": "cancelled"}}, {"_id": 0}).to_list(500)
+    vids = list({s["vehicle_id"] for s in slots})
+    cids = list({s["customer_id"] for s in slots})
+    vehicles = await db.vehicles.find({"id": {"$in": vids}}, {"_id": 0}).to_list(500)
+    customers = await db.users.find({"id": {"$in": cids}}, {"_id": 0, "id": 1, "name": 1, "phone": 1}).to_list(500)
+    vmap = {v["id"]: v for v in vehicles}
+    cmap = {c["id"]: c for c in customers}
+    workers = await db.users.find({"role": "worker"}, {"_id": 0, "id": 1, "name": 1, "phone": 1, "is_active": 1}).to_list(200)
+    assignments = await db.worker_assignments.find({}, {"_id": 0}).to_list(200)
+    worker_socs: dict = {}
+    for a in assignments:
+        worker_socs.setdefault(a["worker_id"], []).append(a["society"])
+    wmap = {w["id"]: w for w in workers}
+    grouped: dict = {}
+    for s in slots:
+        v = vmap.get(s["vehicle_id"], {})
+        soc = v.get("society", "Unknown")
+        c = cmap.get(s["customer_id"], {})
+        g = grouped.setdefault(soc, {"society": soc, "bookings": [], "workers": []})
+        assigned_w = wmap.get(s.get("worker_id")) if s.get("worker_id") else None
+        g["bookings"].append({
+            **s,
+            "vehicle": v,
+            "customer": c,
+            "worker": assigned_w,
+        })
+    # Attach available workers per society (preferring those assigned to that society)
+    for soc, g in grouped.items():
+        for w in workers:
+            socs = worker_socs.get(w["id"], [])
+            g["workers"].append({
+                **w,
+                "assigned_here": soc in socs,
+                "assigned_societies": socs,
+                "assigned_count_on_date": sum(1 for s in slots if s.get("worker_id") == w["id"]),
+            })
+        g["workers"].sort(key=lambda w: (not w["assigned_here"], not w.get("is_active", True)))
+    out = sorted(grouped.values(), key=lambda x: x["society"])
+    return out
 
 
 # ---------- Admin: feedback & ratings ----------

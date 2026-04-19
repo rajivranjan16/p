@@ -20,6 +20,7 @@ export default function CustomerLayout() {
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" size={size} color={color} /> }} />
       <Tabs.Screen name="addVehicle" options={{ href: null }} />
       <Tabs.Screen name="complaints" options={{ href: null }} />
+      <Tabs.Screen name="booking" options={{ href: null }} />
       <Tabs.Screen name="referrals" options={{ href: null }} />
       <Tabs.Screen name="help" options={{ href: null }} />
       <Tabs.Screen name="privacy" options={{ href: null }} />

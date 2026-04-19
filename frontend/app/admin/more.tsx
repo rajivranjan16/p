@@ -16,6 +16,7 @@ export default function More() {
         <Text style={styles.h1}>More</Text>
 
         <View style={styles.card}>
+          <Row icon="git-network-outline" label="Assign by society" onPress={() => router.push("/admin/assign")} />
           <Row icon="chatbubbles-outline" label="Feedback inbox" onPress={() => router.push("/admin/feedback")} />
           <Row icon="star-outline" label="Ratings" onPress={() => router.push("/admin/ratings")} />
           <Row icon="cash-outline" label="Pricing" onPress={() => router.push("/admin/pricing")} />

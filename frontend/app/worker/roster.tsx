@@ -153,6 +153,16 @@ export default function Roster() {
                 </Text>
 
                 <View style={styles.actionsRow}>
+                  <TouchableOpacity
+                    style={[styles.actionBtn, styles.detailsBtn]}
+                    onPress={() =>
+                      router.push({ pathname: "/worker/booking", params: { vehicle_id: it.id, slot_id: it.slot_id } })
+                    }
+                    testID="roster-details-btn"
+                  >
+                    <Ionicons name="information-circle" size={14} color={colors.textPrimary} />
+                    <Text style={[styles.actionText, { color: colors.textPrimary }]}>Details</Text>
+                  </TouchableOpacity>
                   <TouchableOpacity style={styles.actionBtn} onPress={() => openNavigation(it)} testID="navigate-btn">
                     <Ionicons name="navigate" size={14} color="#fff" />
                     <Text style={styles.actionText}>Navigate</Text>
@@ -249,6 +259,7 @@ const styles = StyleSheet.create({
   actionBtn: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, backgroundColor: colors.brand },
   actionText: { color: "#fff", fontWeight: "800", fontSize: 12 },
   callBtn: { backgroundColor: colors.bgSecondary },
+  detailsBtn: { backgroundColor: colors.bgSecondary },
   startBtn: { backgroundColor: colors.textPrimary },
   empty: { padding: spacing.xl, alignItems: "center" },
   emptyText: { color: colors.textSecondary, textAlign: "center" },

@@ -117,8 +117,16 @@ export default function AddVehicle() {
           />
           <Label>Parking spot</Label>
           <TextInput testID="vehicle-spot" style={styles.input} value={spot} onChangeText={setSpot} placeholder="B1-P-101" placeholderTextColor={colors.textSecondary} />
-          <Label>Society</Label>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          <Label>Society name (mandatory)</Label>
+          <TextInput
+            testID="vehicle-society"
+            style={styles.input}
+            value={society}
+            onChangeText={setSociety}
+            placeholder="Your society / apartment name"
+            placeholderTextColor={colors.textSecondary}
+          />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 }}>
             {["Green Valley Heights", "Sunrise Towers", "Palm Residency"].map((s) => (
               <TouchableOpacity key={s} style={[styles.chip, society === s && styles.chipActive]} onPress={() => setSociety(s)}>
                 <Text style={[styles.chipText, society === s && { color: "#fff" }]}>{s}</Text>

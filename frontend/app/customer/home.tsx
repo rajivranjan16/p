@@ -13,7 +13,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "../../src/lib/api";
 import { colors, radius, spacing } from "../../src/lib/theme";
@@ -49,6 +49,7 @@ export default function CustomerHome() {
   const [tipFor, setTipFor] = useState<DailyLog | null>(null);
   const [tipAmount, setTipAmount] = useState(50);
   const [tipsByLog, setTipsByLog] = useState<Record<string, any>>({});
+  const router = useRouter();
 
   async function load() {
     try {
@@ -174,6 +175,14 @@ export default function CustomerHome() {
                       <Text style={styles.gridLabel}>BEFORE</Text>
                       <Text style={styles.gridLabel}>AFTER</Text>
                     </View>
+                    <TouchableOpacity
+                      style={styles.feedbackBtn}
+                      onPress={() => router.push({ pathname: "/customer/booking", params: { log_id: log.id } })}
+                      testID="view-booking-details"
+                    >
+                      <Ionicons name="document-text" size={18} color={colors.brand} />
+                      <Text style={[styles.feedbackBtnText, { color: colors.brand }]}>View booking details</Text>
+                    </TouchableOpacity>
                     {log.has_feedback ? (
                       <View style={styles.thanks} testID="feedback-submitted">
                         <Ionicons name="checkmark-circle" size={18} color={colors.success} />
